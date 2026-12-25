@@ -16,5 +16,10 @@ export default function Home() {
     };
     fetchData();
   });
-  return <div>Home</div>;
+  return (
+    <div>
+      <p>Wiktor</p>
+      <button onClick={() => alert("Wiktor gay")}>Click me!</button>
+    </div>
+  );
 }
