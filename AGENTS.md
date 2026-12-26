@@ -22,8 +22,17 @@ Build an educational Polish OKI (Osobiste Konto Inwestycyjne) 2027 tax simulator
 
 - **OKI100 exemption cap:** Up to **100,000 PLN** annual average value in qualifying assets (GPW stocks with PLN share capital, PLN bonds, qualifying funds).
 - **OKI25 sub-limit (inside the 100k cap):** Up to **25,000 PLN** for savings, deposits, and retail Polish treasury bonds (e.g. EDO, TOS, ROD).
+- **Exemption order (Art. 26 ust. 2):** Apply the savings exemption first, up to `min(savings, 25,000)`. Investments then use the remainder of the combined 100,000 PLN cap: `100,000 - min(savings, 25,000)`. Savings above 25,000 PLN do **not** consume extra room in the 100,000 PLN cap.
 - **Excess & non-qualifying assets (`OKIØ`):** Foreign stocks/ETFs and any amount above the caps are taxed at **0.85% per year** of annual average value in 2027 — **even in losing years**.
-- **Comparison baseline:** Standard 19% Polish capital gains tax (_podatek Belki_) on realized profits/dividends.
+- **Three input buckets:** The tax engine takes three annual average values: savings (Art. 26 ust. 1 pkt 1), qualifying investments (Art. 26 ust. 1 pkt 2), and OKI assets with no exemption (`OKIØ`).
+- **`OKIØ` is fully taxable:** Non-exempt OKI assets are taxed on their entire average value from the first złoty. They do **not** consume the 25,000 / 100,000 PLN exemption caps.
+- **Tax base:** Sum of (1) savings above 25,000 PLN, (2) investments above the remaining exemption room, and (3) the full `OKIØ` value. Then multiply by the 2027 rate.
+- **2027 rate (Art. 43):** **0.85%**. From 2028 the rate follows Art. 25 (19% of the NBP reference rate, minimum 0.1%).
+- **Statutory average (Art. 23–24):** The legal base is the annual average of daily valuations across all of a taxpayer’s OKI accounts, not the portfolio value on one day.
+- **v1 portfolio snapshot:** The calculator may accept today’s value or year-end value as a simpler custom-portfolio input. That figure is an **estimate**, not the Art. 23 annual average. The UI and explanations must say this clearly.
+- **Later inputs:** A field for the statutory annual average, or a history/CSV import, can be added later without changing the 25,000 / 100,000 exemption logic.
+- **Out of v1 scope:** Computing the Art. 23–24 average from daily valuations, the post-2027 rate, and exemption-limit indexation from 2030 (Art. 26 ust. 5, Art. 44).
+- **Comparison baseline:** Standard 19% Polish capital gains tax (_podatek Belki_) on realized profits/dividends. Belka applies to assets **outside** OKI; it is a separate tax from the OKI asset-value tax.
 
 ## Hard Architectural Rules
 
