@@ -1,30 +1,29 @@
+from decimal import ROUND_HALF_UP, Decimal
 
-from decimal import Decimal, ROUND_HALF_UP
 
 def round_pln(value):
-    return Decimal(str(value)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    return Decimal(str(value)).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+
 
 def calculate_tax(savings_value, investments_value, no_oki_value):
 
-    SAVINGS_LIMIT = Decimal("25000")
-    INVESTMENTS_LIMIT = Decimal("100000")
+    SAVINGS_LIMIT = Decimal(25000)
+    INVESTMENTS_LIMIT = Decimal(100000)
     TAX_RATE_2027 = Decimal("0.0085")
-    
+
     excess_savings = 0
     excess_investments = 0
 
-
-    if(savings_value > SAVINGS_LIMIT):
+    if savings_value > SAVINGS_LIMIT:
         excess_savings = savings_value - SAVINGS_LIMIT
 
-    if(investments_value > INVESTMENTS_LIMIT - min(savings_value, SAVINGS_LIMIT)):
-            excess_investments = investments_value - INVESTMENTS_LIMIT + min(savings_value, SAVINGS_LIMIT)
-    
+    if investments_value > INVESTMENTS_LIMIT - min(savings_value, SAVINGS_LIMIT):
+        excess_investments = (
+            investments_value - INVESTMENTS_LIMIT + min(savings_value, SAVINGS_LIMIT)
+        )
+
     base = round_pln(excess_investments + excess_savings + no_oki_value)
 
     tax = round_pln(base * TAX_RATE_2027)
 
     return int(tax)
-
-
-        
