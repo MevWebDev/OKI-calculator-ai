@@ -1,25 +1,65 @@
 "use client";
-import { useEffect } from "react";
+import { useState } from "react";
+
+interface TaxResponse {
+  tax: number;
+}
 
 export default function Home() {
-  useEffect(() => {
-    const fetchData = async () => {
-      console.log(process.env.NEXT_PUBLIC_BACKEND_URL);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/wiktorek`,
-      );
-      if (!response.ok) {
-        throw new Error(`Response status: ${response.status}`);
-      }
-      const data = await response.json();
-      console.log(data);
-    };
-    fetchData();
-  });
+  const [savingsValue, setSavingsValue] = useState("");
+  const [investmentsValue, setInvestmentsValue] = useState("");
+  const [noOKIValue, setNoOKIValue] = useState("");
+  const [tax, setTax] = useState(0);
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}`;
+    const params = new URLSearchParams({
+      savings_value: savingsValue,
+      investments_value: investmentsValue,
+      no_oki_value: noOKIValue,
+    });
+    const response = await fetch(`${url}/tax?${params}`);
+    const data: TaxResponse = await response.json();
+    setTax(data.tax);
+  }
+
   return (
-    <div>
-      <p>Wiktor</p>
-      <button onClick={() => alert("Wiktor gay")}>Click me!</button>
-    </div>
+    <main className="flex min-h-screen items-center justify-center bg-white p-6 text-black">
+      <div className="flex w-full max-w-md flex-col gap-4">
+        <p>Oblicz podatek na twoim koncie OKI</p>
+        <form className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <label>Średnia wartość twoich oszczędności: </label>
+            <input
+              className="w-full border border-neutral-400 bg-white px-2 py-1"
+              value={savingsValue}
+              onChange={(event) => setSavingsValue(event.target.value)}
+            ></input>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label>Średnia wartość twoich inwestycji: </label>
+            <input
+              className="w-full border border-neutral-400 bg-white px-2 py-1"
+              value={investmentsValue}
+              onChange={(event) => setInvestmentsValue(event.target.value)}
+            ></input>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label>Średnia wartość twoich aktywów OKI0: </label>
+            <input
+              className="w-full border border-neutral-400 bg-white px-2 py-1"
+              value={noOKIValue}
+              onChange={(event) => setNoOKIValue(event.target.value)}
+            ></input>
+          </div>
+          <button className="border border-neutral-400 bg-white px-3 py-1" onClick={handleSubmit}>
+            Oblicz
+          </button>
+        </form>
+
+        <div>Szacowany podatek do zapłacenia: {tax ? tax : ""}</div>
+      </div>
+    </main>
   );
 }
