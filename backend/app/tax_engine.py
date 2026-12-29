@@ -7,6 +7,9 @@ def round_pln(value):
 
 def calculate_tax(savings_value, investments_value, no_oki_value):
 
+    if savings_value < 0 or investments_value < 0 or no_oki_value < 0:
+        raise ValueError("Values must be greater than 0")
+
     SAVINGS_LIMIT = Decimal(25000)
     INVESTMENTS_LIMIT = Decimal(100000)
     TAX_RATE_2027 = Decimal("0.0085")
