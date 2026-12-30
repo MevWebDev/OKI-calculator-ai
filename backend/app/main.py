@@ -1,8 +1,21 @@
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from langchain_core.messages import HumanMessage
+from pydantic import BaseModel, Field
+from app.agent import get_graph
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.tax_engine import calculate_tax
 from app.schemas import OKI_TAX_OUTPUT
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+
 
 app = FastAPI()
 
@@ -31,4 +44,10 @@ async def tax(savings_value: int, investments_value: int, no_oki_value: int):
     if savings_value < 0 or investments_value < 0 or no_oki_value < 0:
         raise HTTPException(status_code=400, detail="Wartości nie mogą być ujemne")
     return calculate_tax(savings_value, investments_value, no_oki_value)
-  
+
+
+@app.post("/ask")
+async def ask(req: AskRequest):
+    print(get_graph().get_graph().draw_mermaid())
+    result = await get_graph().ainvoke({"messages": [HumanMessage(req.question)]})
+    return {"answer": result["messages"][-1].text}

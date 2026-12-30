@@ -6,6 +6,7 @@ class OKI_TAX_INPUT(BaseModel):
     investments_value: int
     no_oki_value: int
 
+
 class OKI_TAX_OUTPUT(BaseModel):
     tax: int
     total_value: int
