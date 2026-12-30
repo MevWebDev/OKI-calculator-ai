@@ -18,24 +18,28 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}`;
-    const params = new URLSearchParams({
-      savings_value: savingsValue,
-      investments_value: investmentsValue,
-      no_oki_value: noOKIValue,
-    });
-    const response = await fetch(`${url}/tax?${params}`);
-    const data: TaxResponse = await response.json();
-    if (!response.ok) {
-      setError(
-        typeof data.detail === "string" ? data.detail : "Nieprawidłowe dane",
-      );
+    try {
+      event.preventDefault();
       setError(null);
-    } else {
-      setTax(data.tax);
-      setTotalValue(data.total_value);
-      setBase(data.base);
+      const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}`;
+      const params = new URLSearchParams({
+        savings_value: savingsValue,
+        investments_value: investmentsValue,
+        no_oki_value: noOKIValue,
+      });
+      const response = await fetch(`${url}/tax?${params}`);
+      const data: TaxResponse = await response.json();
+      if (!response.ok) {
+        setError(
+          typeof data.detail === "string" ? data.detail : "Nieprawidłowe dane",
+        );
+      } else {
+        setTax(data.tax);
+        setTotalValue(data.total_value);
+        setBase(data.base);
+      }
+    } catch (error) {
+      console.error(error);
     }
   }
 
@@ -76,9 +80,11 @@ export default function Home() {
           </button>
         </form>
 
-        <div>Szacowany podatek do zapłacenia: {tax ? tax : null}</div>
-        <div>Łączna wartość aktywów: {totalValue ? totalValue : null}</div>
-        <div>Podstawa opodatkowania: {base ? base : null}</div>
+        <div>Szacowany podatek do zapłacenia: {tax !== null ? tax : null}</div>
+        <div>
+          Łączna wartość aktywów: {totalValue !== null ? totalValue : null}
+        </div>
+        <div>Podstawa opodatkowania: {base !== null ? base : null}</div>
         <div>
           <p>{error}</p>
         </div>
