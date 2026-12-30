@@ -1,6 +1,9 @@
 from dotenv import load_dotenv
 
+
 load_dotenv()
+
+import logging
 
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
@@ -33,6 +36,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+logger = logging.getLogger(__name__)
 
 @app.get("/")
 async def root():
@@ -51,7 +55,8 @@ async def ask(req: AskRequest):
     try:
         result = await get_graph().ainvoke({"messages": [HumanMessage(req.question)]})
         return {"answer": result["messages"][-1].text}
-    except Exception as error:
-        print(error)
+    except Exception:
+        logger.exception("Agent failed")
+        raise HTTPException(status_code=503, detail="Asystent chwilowo niedostępny")
     
     
