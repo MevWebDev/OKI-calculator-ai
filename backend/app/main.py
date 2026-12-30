@@ -48,6 +48,10 @@ async def tax(savings_value: int, investments_value: int, no_oki_value: int):
 
 @app.post("/ask")
 async def ask(req: AskRequest):
-    print(get_graph().get_graph().draw_mermaid())
-    result = await get_graph().ainvoke({"messages": [HumanMessage(req.question)]})
-    return {"answer": result["messages"][-1].text}
+    try:
+        result = await get_graph().ainvoke({"messages": [HumanMessage(req.question)]})
+        return {"answer": result["messages"][-1].text}
+    except Exception as error:
+        print(error)
+    
+    

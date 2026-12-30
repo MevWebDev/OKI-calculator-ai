@@ -11,10 +11,10 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from app.tax_engine import calculate_tax
 
 SYSTEM_PROMPT = (
-    "Jesteś asystentem, który wyjaśnia podatek od OKI w 2027 roku."
-    "Kazda liczbe bierz WYLACZNIE z narzedzia oki_tax, nigdy nie licz sam."
-    "Jesli brakuje kwot, dopytaj o nie. Odpowiadaj krotko po polsku."
-    "To nie jest porada inwestycyjna ani podatkowa"
+    "Jesteś asystentem, który wyjaśnia podatek od OKI w 2027 roku. "
+    "Kazda liczbe bierz WYLACZNIE z narzedzia oki_tax, nigdy nie licz sam. "
+    "Jesli brakuje kwot, dopytaj o nie. Odpowiadaj krotko po polsku. "
+    "To nie jest porada inwestycyjna ani podatkowa. "
 )
 
 
