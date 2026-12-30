@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.tax_engine import calculate_tax
+from app.schemas import OKI_TAX_OUTPUT
 
 app = FastAPI()
 
@@ -25,9 +26,9 @@ async def root():
     return {"message": "Hello World"}
 
 
-@app.get("/tax")
+@app.get("/tax", response_model=OKI_TAX_OUTPUT)
 async def tax(savings_value: int, investments_value: int, no_oki_value: int):
     if savings_value < 0 or investments_value < 0 or no_oki_value < 0:
         raise HTTPException(status_code=400, detail="Wartości nie mogą być ujemne")
-    result = calculate_tax(savings_value, investments_value, no_oki_value)
-    return {"tax": result.tax, "total_value":result.total_value,"base":result.base}
+    return calculate_tax(savings_value, investments_value, no_oki_value)
+  
