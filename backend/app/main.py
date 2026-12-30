@@ -28,6 +28,6 @@ async def root():
 @app.get("/tax")
 async def tax(savings_value: int, investments_value: int, no_oki_value: int):
     if savings_value < 0 or investments_value < 0 or no_oki_value < 0:
-        raise HTTPException(status_code=400, detail="values cannot be negative")
-    tax = calculate_tax(savings_value, investments_value, no_oki_value)
-    return {"tax": tax}
+        raise HTTPException(status_code=400, detail="Wartości nie mogą być ujemne")
+    result = calculate_tax(savings_value, investments_value, no_oki_value)
+    return {"tax": result.tax, "total_value":result.total_value,"base":result.base}

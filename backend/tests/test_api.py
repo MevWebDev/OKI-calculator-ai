@@ -1,5 +1,4 @@
 from fastapi.testclient import TestClient
-from httpx2 import _status_codes
 
 from app.main import app
 
@@ -17,7 +16,7 @@ def test_tax_ok():
         },
     )
     assert response.status_code == 200
-    assert response.json() == {"tax": 0}
+    assert response.json() == {"tax": 0, "total_value": 50000, "base": 0}
 
 def test_tax_negative_values():
     response = client.get(
@@ -28,7 +27,7 @@ def test_tax_negative_values():
             "no_oki_value": 0,
         })
     assert response.status_code == 400
-    assert response.json() == {"detail": "values cannot be negative"}
+    assert response.json() == {"detail": "Wartości nie mogą być ujemne"}
 
 def test_invalid_values():
     response = client.get(

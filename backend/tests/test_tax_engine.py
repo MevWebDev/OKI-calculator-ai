@@ -33,7 +33,8 @@ from app.tax_engine import calculate_tax
     ],
 )
 def test_calculate_tax(savings_value, investments_value, no_oki_value, expected):
-    assert calculate_tax(savings_value, investments_value, no_oki_value) == approx(
+    response =  calculate_tax(savings_value, investments_value, no_oki_value)
+    assert response.tax == approx(
         expected
     )
 
