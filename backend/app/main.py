@@ -38,6 +38,7 @@ app.add_middleware(
 
 logger = logging.getLogger(__name__)
 
+
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
@@ -58,5 +59,3 @@ async def ask(req: AskRequest):
     except Exception:
         logger.exception("Agent failed")
         raise HTTPException(status_code=503, detail="Asystent chwilowo niedostępny")
-    
-    
