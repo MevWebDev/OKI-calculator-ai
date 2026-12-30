@@ -3,6 +3,7 @@ import { useState } from "react";
 
 interface TaxResponse {
   tax: number;
+  detail?: string;
 }
 
 export default function Home() {
@@ -10,18 +11,27 @@ export default function Home() {
   const [investmentsValue, setInvestmentsValue] = useState("");
   const [noOKIValue, setNoOKIValue] = useState("");
   const [tax, setTax] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}`;
-    const params = new URLSearchParams({
-      savings_value: savingsValue,
-      investments_value: investmentsValue,
-      no_oki_value: noOKIValue,
-    });
-    const response = await fetch(`${url}/tax?${params}`);
-    const data: TaxResponse = await response.json();
-    setTax(data.tax);
+    try {
+      event.preventDefault();
+      const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}`;
+      const params = new URLSearchParams({
+        savings_value: savingsValue,
+        investments_value: investmentsValue,
+        no_oki_value: noOKIValue,
+      });
+      const response = await fetch(`${url}/tax?${params}`);
+      const data: TaxResponse = await response.json();
+      if (!response.ok) {
+        setError(
+          typeof data.detail === "string" ? data.detail : "Invalid input",
+        );
+      }
+
+      setTax(data.tax);
+    } catch (error) {}
   }
 
   return (
@@ -53,12 +63,18 @@ export default function Home() {
               onChange={(event) => setNoOKIValue(event.target.value)}
             ></input>
           </div>
-          <button className="border border-neutral-400 bg-white px-3 py-1" onClick={handleSubmit}>
+          <button
+            className="border border-neutral-400 bg-white px-3 py-1"
+            onClick={handleSubmit}
+          >
             Oblicz
           </button>
         </form>
 
-        <div>Szacowany podatek do zapłacenia: {tax ? tax : ""}</div>
+        <div>Szacowany podatek do zapłacenia: {tax}</div>
+        <div>
+          <p>{error}</p>
+        </div>
       </div>
     </main>
   );
