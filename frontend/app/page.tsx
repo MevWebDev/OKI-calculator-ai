@@ -3,6 +3,8 @@ import { useState } from "react";
 
 interface TaxResponse {
   tax: number;
+  total_value: number;
+  base: number;
   detail?: string;
 }
 
@@ -10,28 +12,31 @@ export default function Home() {
   const [savingsValue, setSavingsValue] = useState("");
   const [investmentsValue, setInvestmentsValue] = useState("");
   const [noOKIValue, setNoOKIValue] = useState("");
-  const [tax, setTax] = useState(0);
+  const [tax, setTax] = useState<number | null>(null);
+  const [totalValue, setTotalValue] = useState<number | null>(null);
+  const [base, setBase] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: React.FormEvent) {
-    try {
-      event.preventDefault();
-      const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}`;
-      const params = new URLSearchParams({
-        savings_value: savingsValue,
-        investments_value: investmentsValue,
-        no_oki_value: noOKIValue,
-      });
-      const response = await fetch(`${url}/tax?${params}`);
-      const data: TaxResponse = await response.json();
-      if (!response.ok) {
-        setError(
-          typeof data.detail === "string" ? data.detail : "Invalid input",
-        );
-      }
-
+    event.preventDefault();
+    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL}`;
+    const params = new URLSearchParams({
+      savings_value: savingsValue,
+      investments_value: investmentsValue,
+      no_oki_value: noOKIValue,
+    });
+    const response = await fetch(`${url}/tax?${params}`);
+    const data: TaxResponse = await response.json();
+    if (!response.ok) {
+      setError(
+        typeof data.detail === "string" ? data.detail : "Nieprawidłowe dane",
+      );
+      setError(null);
+    } else {
       setTax(data.tax);
-    } catch (error) {}
+      setTotalValue(data.total_value);
+      setBase(data.base);
+    }
   }
 
   return (
@@ -71,7 +76,9 @@ export default function Home() {
           </button>
         </form>
 
-        <div>Szacowany podatek do zapłacenia: {tax}</div>
+        <div>Szacowany podatek do zapłacenia: {tax ? tax : null}</div>
+        <div>Łączna wartość aktywów: {totalValue ? totalValue : null}</div>
+        <div>Podstawa opodatkowania: {base ? base : null}</div>
         <div>
           <p>{error}</p>
         </div>
