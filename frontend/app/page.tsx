@@ -30,6 +30,9 @@ export default function Home() {
       const response = await fetch(`${url}/tax?${params}`);
       const data: TaxResponse = await response.json();
       if (!response.ok) {
+        setTax(null);
+        setBase(null);
+        setTotalValue(null);
         setError(
           typeof data.detail === "string" ? data.detail : "Nieprawidłowe dane",
         );
